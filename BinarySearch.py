@@ -692,6 +692,55 @@ class Solution:
         
         return slow
 
+# binary search on answer space (no accurate answer required, only within tolerance) + 2 prefix sum + greedy
+class Solution:
+    # def findMaxAverage(self, nums: list[int], k: int) -> float:
+    #     res= -float(inf)
+    #     nums = [0] + nums
+    #     n = len(nums)
+    #     print(nums)
+    #     for i in range(k, n):
+    #         prefixSum = sum(nums[0:i])
+    #         for j in range(n-i):
+    #             prefixSum += nums[j+i]-nums[j]
+    #             res = max(prefixSum/ i, res)
+    #     return res
+
+    def findMaxAverage(self, nums: list[int], k: int) -> float:
+        def check(v: float) -> bool:
+            # Check if there is a subarray of length >= k with average >= v
+            s = 0.0          # current window sum of (nums[i] - v)
+            t = 0.0          # sum of the first (i-k) elements
+            mi = 0.0         # minimum of t seen so far
+            
+            # First window of size k
+            for i in range(k):
+                s += nums[i] - v
+            if s >= 0:
+                return True
+            
+            for i in range(k, len(nums)): #Is there any subarray ending at index i (with length ≥ k) whose sum of (nums[j] - v) is ≥ 0?
+                s += nums[i] - v # prefix sum from the beginning to the current position i
+                t += nums[i - k] - v # find the smallest prefix sum that allow a subarray of length >= k after removal
+                mi = min(mi, t)
+                if s - mi >= 0:
+                    return True
+            return False
+
+        left = min(nums)
+        right = max(nums)
+        eps = 1e-5
+
+        while right - left > eps:
+            mid = (left + right) / 2
+            if check(mid):
+                left = mid      # try a higher average
+            else:
+                right = mid     # mid is too high
+
+        return left
+
+
 # unsorted binary search + assume the array is ascending -> descending at some point (only one peak because nums[-1]=nums[n]=-inf)
 class Solution:
     def findPeakElement(self, nums: List[int]) -> int:
