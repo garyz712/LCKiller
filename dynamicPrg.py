@@ -345,3 +345,59 @@ class Solution:
         return stones[-1] in reachable
 
     
+
+# top down DP (recusion + memory) with lru_cache
+class Solution:   
+    def minKnightMoves(self, x: int, y: int) -> int:
+        # eqauivalent to the following
+        # cache = {}
+        # def dfs(x, y):
+        #     key = (x, y)
+        #     if key in cache:
+        #         return cache[key]          # Return cached result
+            
+        #     # Original function body
+        #     if x + y == 0:
+        #         result = 0
+        #     elif x + y == 2:
+        #         result = 2
+        #     else:
+        #         result = min(dfs(abs(x-1), abs(y-2)), dfs(abs(x-2), abs(y-1))) + 1
+            
+        #     cache[key] = result            # Store the result
+        #     return result
+
+        @lru_cache(maxsize=None)
+        def dfs(x, y):
+            if x + y == 0:
+                # base case: (0, 0)
+                return 0
+            elif x + y == 2:
+                # base case: (1, 1), (0, 2), (2, 0)
+                return 2
+            else:
+                return min(dfs(abs(x - 1), abs(y - 2)), dfs(abs(x - 2), abs(y - 1))) + 1
+
+        return dfs(abs(x), abs(y))
+
+    # BFS solution with classic leveling
+    def minKnightMoves(self, x: int, y: int) -> int:
+        visited= set([(0,0)])
+        queue = deque([(0,0)])
+        steps=1
+        if x==y==0:
+            return 0
+        while queue:
+            l = len(queue)
+            for i in range(l):
+                xx,yy = queue.popleft()
+                neigbors = [(xx-2, yy+1),(xx-1,yy+2), (xx+1,yy+2), (xx+2, yy+1), (xx-2, yy-1),(xx-1,yy-2), (xx+1,yy-2), (xx+2, yy-1)]
+                for node in neigbors:
+                    #print(node)
+                    if node[0] ==x and node[1]==y:
+                        return steps
+                    if node not in visited:
+                        queue.append(node)
+                        visited.add(node)
+            steps+=1
+
