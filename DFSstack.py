@@ -565,3 +565,62 @@ class Solution:
             return count
 
         return dfs(0)  
+
+
+# Union finding algorithm: parent node dictionary + recursive finding root / path compression
+class Solution:
+    def numIslands2(self, m: int, n: int, positions: list[list[int]]) -> list[int]:
+        parent = {}          # land key is (r, c), parent (not root) land node of that cell
+        count = 0
+        ans = []
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+        def findRoot(x): # find the root node of that cell
+            if parent[x] != x:
+                parent[x] = findRoot(parent[x])
+            # while parent[x] != x: # without path compression, slower but correct
+            #     x = parent[x]
+            return parent[x]
+
+        def union(p, n):
+            pp, pn = findRoot(p), findRoot(n)
+            if pp == pn: # if the current node's parent has been reset and is same as current neighbor's
+                return False
+            parent[pp] = pn # set the current node's root's parent to its neighbor's root, which may not be the final root node of this bigger land
+            return True
+
+        # def find(x):
+        #     return parent[x]  # 因为保证直接存根，所以不用再找
+
+        # def union(x, y):
+        #     px, py = parent[x], parent[y]   # 已经是根了
+        #     if px == py:
+        #         return False
+            
+        #     # 必须把整个集合的所有节点都改掉！
+        #     for node in list(parent.keys()):
+        #         if parent[node] == px:
+        #             parent[node] = py
+        #     return True
+
+        for r, c in positions:
+            pos = (r, c)
+            
+            if pos in parent:          # is land already
+                ans.append(count)
+                continue
+
+            # become land, assuming the root is itself
+            parent[pos] = pos
+            count += 1
+
+            # try to combine land with neighbors
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                neighbor = (nr, nc)
+                if neighbor in parent and union(pos, neighbor): # if nei is land and on a different land
+                    count -= 1 # decrease count by 1
+
+            ans.append(count)
+
+        return ans
