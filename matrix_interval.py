@@ -113,3 +113,62 @@ class Solution:
                         res+=1
                     
         return res
+
+
+# standard interval counting problem: sorting + maintaining max right + hashmap 
+from collections import Counter
+from math import inf
+
+class Solution:
+    def visibleMountains(self, peaks: list[list[int]]) -> int:
+        # 1. Turn every peak into its base interval
+        intervals = [(x - y, x + y) for x, y in peaks]
+        
+        # 2. Count identical intervals (they hide each other)
+        cnt = Counter(intervals)
+        
+        # 3. Sort: left ascending, for same left → right descending
+        #    (larger mountains come first)
+        intervals.sort(key=lambda p: (p[0], -p[1]))
+        
+        ans = 0
+        max_right = -inf
+        
+        for L, R in intervals:
+            if R <= max_right:          # completely covered by a previous mountain
+                continue
+            max_right = R               # this mountain extends the frontier
+            if cnt[(L, R)] == 1:        # unique → visible
+                ans += 1
+        
+        return ans
+
+
+# interval question
+class Solution(object):# three while loop with O(n) time
+    def insert(self, intervals, newInterval):
+        """
+        :type intervals: List[List[int]]
+        :type newInterval: List[int]
+        :rtype: List[List[int]]
+        """
+        res=[]
+        i=0
+        # Add intervals before newInterval
+        while i<len(intervals) and intervals[i][1]<newInterval[0] :
+            res.append(intervals[i])
+            i+=1
+        
+        # Merge overlaps with newInterval
+        while i<len(intervals) and intervals[i][0] <= newInterval[1]:  
+            newInterval[0] = min(intervals[i][0], newInterval[0])
+            newInterval[1] = max(intervals[i][1], newInterval[1])
+            i+=1
+
+        res.append(newInterval)
+
+        # Add remaining intervals
+        while i<len(intervals):
+            res.append(intervals[i])
+            i+=1
+        return res
