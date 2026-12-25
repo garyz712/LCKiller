@@ -1,8 +1,18 @@
+from typing import Any
+
+
 class Solution:
     def findDifference(self, nums1: List[int], nums2: List[int]) -> List[List[int]]:
         set1, set2 = set(nums1), set(nums2)
         #intersection = set1 & set2
-        return [list(set1 - set2), list(set2 - set1)]
+        return [list[Any](set1 - set2), list(set2 - set1)]
+
+# easiest hashmap for position mapping: O(1) lookup time + O(N) space + O(N) time (instead of O(N^2))
+class Solution:
+    def anagramMappings(self, nums1: list[int], nums2: list[int]) -> list[int]:
+        hashmap = {nums2[i]: i for i in range(len(nums2))} # the position of num in nums2
+        return [hashmap[n] for n in nums1] # the nums1->nums2 position mapping using the hashmap
+
 
 # sorting frequency hashmap 
 class Solution:
