@@ -453,3 +453,45 @@ class NumArray:
 
     def sumRange(self, left, right):
         return self._query_bit(right) - self._query_bit(left - 1) if left > 0 else self._query_bit(right)
+
+
+
+# Minimax problem: 假设对手会尽力让你最难受，那你就选那个「即使对手全力针对你，结果也相对最好」的选择。也就是：最小化你可能遇到的最大损失（minimize the maximum loss）。
+
+class Solution:
+    def findSecretWord(self, words: List[str], master: 'Master') -> None:
+        # while words:
+        #     guess = random.choice(words)
+        #     k = master.guess(guess)
+        #     if k == 6:
+        #         return
+        #     # 只保留和 guess 恰好匹配 k 位的词
+        #     words = [w for w in words if sum(a == b for a, b in zip(w, guess)) == k]
+
+        def match(a, b):
+            return sum(x == y for x, y in zip(a, b))
+
+        candidates = words
+        while candidates:
+            # 按匹配数分组，挑"最大那组"最小的词
+            guess = min(
+                candidates,
+                key=lambda g: max(Counter(match(g, w) for w in candidates if w != g).values(), default=0)
+            )
+            # 从里往外看：
+
+            # match(g, w) for w in candidates if w != g：假设猜 g，算出它和其他每个候选词的匹配位数。
+            # Counter(...)：统计每种匹配数有多少个词，例如 {0: 50, 1: 30, 2: 8}。
+            # max(....values(), default=0)：取最大那组的大小，这里是 50，也就是最坏情况下还剩 50 个词。候选词只剩 g 一个时 Counter 是空的，default=0 用来避免报错。
+            # min(candidates, key=...)：对每个 g 都算一遍这个最坏值，返回最坏值最小的那个词。
+            k = master.guess(guess)
+            if k == 6:
+                return
+            candidates = [w for w in candidates if match(guess, w) == k]
+# acckzz
+# acckza -> 5
+# bcckzz -> 5
+# bbckzz -> 4
+# abcczz -> 4
+
+        
