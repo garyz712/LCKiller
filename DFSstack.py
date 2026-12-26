@@ -624,3 +624,24 @@ class Solution:
             ans.append(count)
 
         return ans
+        
+
+# Hierholzer一笔画算法：死胡同必须是路径终点
+class Solution:
+    def findItinerary(self, tickets: list[list[str]]) -> list[str]:
+        graph = defaultdict(list)
+        
+        # 按字典序逆序加入，这样 pop() 的时候就能拿到最小的
+        for src, dst in sorted(tickets, reverse=True):
+            graph[src].append(dst)
+
+        route = []
+
+        def dfs(airport):
+            while graph[airport]:
+                dst = graph[airport].pop() #一条边只能走一次
+                dfs(dst)
+            route.append(airport) #等到这个节点成为死胡同才记录
+
+        dfs("JFK")
+        return route[::-1] #答案反转
